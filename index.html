@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>The Great Tree Showdown 2026</title>
+  <title>The Deehan Christmas Showdown 2026</title>
   <meta name="description" content="Two trees enter. One tree wins. You decide.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -17,7 +17,7 @@
   <main id="app">
     <header class="hero">
       <p class="eyebrow">🎄 Christmas 2026 🎄</p>
-      <h1>The Great Tree Showdown</h1>
+      <h1>The Deehan Christmas Showdown</h1>
       <p class="sub">Two trees enter. One tree wins. <strong>You</strong> decide.</p>
     </header>
 
@@ -30,6 +30,7 @@
             <span class="badge">A</span>
             <img src="Trees/Tree-A.jpg" alt="Tree A: a dark green tree with red bows and berries, a Santa on stilts and a goose in a hat beside it" loading="eager">
             <span class="check" aria-hidden="true">✓</span>
+            <button type="button" class="zoom-hint" data-open="A">🔍 Take a closer look</button>
           </div>
           <h2>Tree A</h2>
           <p class="tag">The Cheeky Classic</p>
@@ -45,6 +46,7 @@
             <span class="badge">B</span>
             <img src="Trees/Tree-B.jpg" alt="Tree B: a full green tree covered in warm fairy lights, disco-ball baubles and tiny snowmen, with a fluffy yeti elf beside it" loading="eager">
             <span class="check" aria-hidden="true">✓</span>
+            <button type="button" class="zoom-hint" data-open="B">🔍 Take a closer look</button>
           </div>
           <h2>Tree B</h2>
           <p class="tag">The Glitterati</p>
@@ -91,6 +93,30 @@
       <button type="button" id="again">🎉 More confetti!</button>
     </section>
   </main>
+
+  <dialog id="viewer" aria-labelledby="v-title">
+    <div class="v-top">
+      <span class="v-badge" id="v-badge">A</span>
+      <div>
+        <h2 id="v-title">Tree A</h2>
+        <p class="v-tag" id="v-tag"></p>
+      </div>
+      <button type="button" class="v-close" id="v-close" aria-label="Close">✕</button>
+    </div>
+
+    <div class="v-stage" id="v-stage">
+      <img id="v-img" alt="">
+      <button type="button" class="v-nav prev" id="v-prev" aria-label="Previous tree">‹</button>
+      <button type="button" class="v-nav next" id="v-next" aria-label="Next tree">›</button>
+      <span class="v-tip" id="v-tip">Tap the picture to zoom</span>
+    </div>
+
+    <p class="v-desc" id="v-desc"></p>
+    <div class="v-actions">
+      <button type="button" class="v-back" id="v-back">← Back to both trees</button>
+      <button type="button" class="v-vote" id="v-vote">🗳️ Vote for Tree A</button>
+    </div>
+  </dialog>
 
   <script src="config.js"></script>
   <script src="app.js"></script>

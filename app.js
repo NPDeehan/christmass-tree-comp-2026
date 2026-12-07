@@ -152,6 +152,110 @@
     }
   });
 
+  /* ================= full-screen viewer ================= */
+  const viewer = $("viewer");
+  const stage = $("v-stage");
+  const vImg = $("v-img");
+  let current = "A";
+
+  function showTree(t) {
+    current = t;
+    const card = $("card-" + t);
+    const img = card.querySelector(".frame img");
+    setZoom(false);
+    vImg.style.opacity = 0;
+    vImg.onload = () => { vImg.style.opacity = 1; };
+    vImg.src = img.src;
+    vImg.alt = img.alt;
+    if (vImg.complete) vImg.style.opacity = 1;
+    $("v-badge").textContent = t;
+    $("v-title").textContent = card.querySelector("h2").textContent;
+    $("v-tag").textContent = card.querySelector(".tag").textContent;
+    $("v-desc").textContent = card.querySelector(".desc").textContent;
+    $("v-vote").textContent = `🗳️ Vote for Tree ${t}`;
+  }
+  const other = () => (current === "A" ? "B" : "A");
+
+  function openViewer(t) {
+    showTree(t);
+    if (!viewer.open) viewer.showModal();
+  }
+
+  // Clicking a photo (or its "closer look" button) opens the viewer instead of picking the tree.
+  form.querySelectorAll(".frame").forEach((frame) => {
+    frame.addEventListener("click", (e) => {
+      e.preventDefault();
+      openViewer(frame.closest(".card").id.slice(-1));
+    });
+  });
+
+  $("v-close").addEventListener("click", () => viewer.close());
+  $("v-back").addEventListener("click", () => viewer.close());
+  $("v-prev").addEventListener("click", () => showTree(other()));
+  $("v-next").addEventListener("click", () => showTree(other()));
+  viewer.addEventListener("click", (e) => {
+    if (e.target !== viewer) return; // click on the dimmed backdrop closes
+    const r = viewer.getBoundingClientRect();
+    if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) viewer.close();
+  });
+  viewer.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowLeft" || e.key === "ArrowRight") { e.preventDefault(); showTree(other()); }
+  });
+
+  $("v-vote").addEventListener("click", () => {
+    const radio = form.querySelector(`input[name="tree"][value="${current}"]`);
+    viewer.close();
+    radio.checked = true;
+    radio.dispatchEvent(new Event("change", { bubbles: true })); // same confetti + ballot as picking a card
+  });
+
+  // Zoom: tap/click toggles; when zoomed, drag (mouse) or scroll/swipe (touch) to look around.
+  function setZoom(on, fx = 0.5, fy = 0.5) {
+    stage.classList.toggle("zoomed", on);
+    if (on) requestAnimationFrame(() => {
+      stage.scrollLeft = fx * vImg.offsetWidth - stage.clientWidth / 2;
+      stage.scrollTop = fy * vImg.offsetHeight - stage.clientHeight / 2;
+    });
+  }
+
+  let drag = null; // { x, y, sl, st, moved, touch }
+  stage.addEventListener("pointerdown", (e) => {
+    if (e.target.closest(".v-nav")) return;
+    drag = { x: e.clientX, y: e.clientY, sl: stage.scrollLeft, st: stage.scrollTop, moved: false, touch: e.pointerType !== "mouse" };
+    if (!drag.touch && stage.classList.contains("zoomed")) { stage.classList.add("dragging"); stage.setPointerCapture(e.pointerId); }
+  });
+  stage.addEventListener("pointermove", (e) => {
+    if (!drag) return;
+    const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    if (Math.abs(dx) > 5 || Math.abs(dy) > 5) drag.moved = true;
+    if (!drag.touch && stage.classList.contains("zoomed")) {
+      stage.scrollLeft = drag.sl - dx;
+      stage.scrollTop = drag.st - dy;
+    }
+  });
+  stage.addEventListener("pointerup", (e) => {
+    if (!drag) return;
+    const d = drag; drag = null;
+    stage.classList.remove("dragging");
+    const dx = e.clientX - d.x, dy = e.clientY - d.y;
+    // swipe left/right (when not zoomed) flips to the other tree
+    if (d.touch && !stage.classList.contains("zoomed") && Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+      showTree(other());
+      d.moved = true;
+    }
+    stage.dataset.moved = d.moved ? "1" : "";
+  });
+  stage.addEventListener("pointercancel", () => { drag = null; stage.classList.remove("dragging"); });
+  // Listen on the stage, not the image: while dragging, pointer capture retargets the click to the stage.
+  stage.addEventListener("click", (e) => {
+    if (e.target.closest(".v-nav")) return;
+    if (stage.dataset.moved) { stage.dataset.moved = ""; return; } // that was a drag/swipe, not a tap
+    if (stage.classList.contains("zoomed")) return setZoom(false);
+    if (e.target !== vImg) return; // clicks on the dark area around the photo do nothing
+    const r = vImg.getBoundingClientRect();
+    setZoom(true, (e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height);
+  });
+
   /* ================= submitting ================= */
   function showError(msg) {
     errorBox.textContent = msg;

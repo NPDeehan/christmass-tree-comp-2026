@@ -6,7 +6,9 @@ create table if not exists public.votes (
   tree       text not null check (tree in ('A', 'B')),
   name       text not null check (char_length(name) between 1 and 80),
   email      text not null check (char_length(email) between 3 and 200 and email = lower(email) and email like '%_@_%._%'),
-  comment    text not null check (char_length(comment) between 1 and 500)
+  comment    text not null check (char_length(comment) between 1 and 500),
+  invalid        boolean not null default false,           -- set by the organiser in the admin dashboard
+  invalid_reason text check (char_length(invalid_reason) <= 200)
 );
 
 -- Lock the table down: row level security on, and the ONLY thing the public
@@ -14,11 +16,12 @@ create table if not exists public.votes (
 alter table public.votes enable row level security;
 
 revoke all on public.votes from anon, authenticated;
-grant insert on public.votes to anon;
+grant insert (tree, name, email, comment) on public.votes to anon;  -- never the invalid flag
 
--- The secret key (service_role) is used ONLY by the local admin dashboard to read results.
+-- The secret key (service_role) is used ONLY by the local admin dashboard.
 -- Newer Supabase projects don't grant it new tables automatically, so do it explicitly.
 grant select, delete on public.votes to service_role;
+grant update (invalid, invalid_reason) on public.votes to service_role;
 
 drop policy if exists "anyone can cast a vote" on public.votes;
 create policy "anyone can cast a vote"
@@ -31,7 +34,7 @@ create policy "anyone can cast a vote"
 --
 --   select tree, count(*) from (
 --     select distinct on (email) email, tree
---     from public.votes order by email, created_at
+--     from public.votes where not invalid order by email, created_at
 --   ) v group by tree;
 --
 --   Emails that voted more than once:
