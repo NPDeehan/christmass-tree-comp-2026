@@ -1,0 +1,3 @@
+# Local-only results dashboard and its secret key: never commit or publish.
+admin/
+.env

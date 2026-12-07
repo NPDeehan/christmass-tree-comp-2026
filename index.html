@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The Great Tree Showdown 2026</title>
+  <meta name="description" content="Two trees enter. One tree wins. You decide.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <canvas id="snow" aria-hidden="true"></canvas>
+  <canvas id="confetti" aria-hidden="true"></canvas>
+
+  <main id="app">
+    <header class="hero">
+      <p class="eyebrow">🎄 Christmas 2026 🎄</p>
+      <h1>The Great Tree Showdown</h1>
+      <p class="sub">Two trees enter. One tree wins. <strong>You</strong> decide.</p>
+    </header>
+
+    <form id="vote-form" novalidate>
+      <div class="arena" role="radiogroup" aria-label="Choose your favourite tree">
+
+        <label class="card" id="card-A">
+          <input type="radio" name="tree" value="A" required>
+          <div class="frame">
+            <span class="badge">A</span>
+            <img src="Trees/Tree-A.jpg" alt="Tree A: a dark green tree with red bows and berries, a Santa on stilts and a goose in a hat beside it" loading="eager">
+            <span class="check" aria-hidden="true">✓</span>
+          </div>
+          <h2>Tree A</h2>
+          <p class="tag">The Cheeky Classic</p>
+          <p class="desc">Velvet bows, berries galore and a Santa on stilts standing guard. Somebody's Santa has gone in headfirst. He says he's fine.</p>
+          <span class="pick">Pick this tree</span>
+        </label>
+
+        <div class="vs" aria-hidden="true">VS</div>
+
+        <label class="card" id="card-B">
+          <input type="radio" name="tree" value="B" required>
+          <div class="frame">
+            <span class="badge">B</span>
+            <img src="Trees/Tree-B.jpg" alt="Tree B: a full green tree covered in warm fairy lights, disco-ball baubles and tiny snowmen, with a fluffy yeti elf beside it" loading="eager">
+            <span class="check" aria-hidden="true">✓</span>
+          </div>
+          <h2>Tree B</h2>
+          <p class="tag">The Glitterati</p>
+          <p class="desc">A blizzard of fairy lights, disco-ball baubles and tiny snowmen, supervised by one very fluffy yeti elf. Glows like it has a record deal.</p>
+          <span class="pick">Pick this tree</span>
+        </label>
+      </div>
+
+      <section class="ballot" id="ballot" hidden>
+        <h3>Fill in your official ballot 🗳️</h3>
+
+        <label>Your name
+          <input type="text" name="name" maxlength="80" autocomplete="name" required placeholder="Buddy the Elf">
+        </label>
+
+        <label>Your email <small>(one vote per person, so we need this)</small>
+          <input type="email" name="email" maxlength="200" autocomplete="email" required placeholder="you@example.com">
+        </label>
+
+        <label>Why? <small>(be persuasive, be dramatic)</small>
+          <textarea name="comment" maxlength="500" rows="4" required placeholder="The goose in a hat sealed it for me..."></textarea>
+        </label>
+
+        <!-- honeypot: real people never see or fill this -->
+        <div class="hp" aria-hidden="true">
+          <label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label>
+        </div>
+
+        <p class="error" id="error" role="alert" hidden></p>
+        <button type="submit" id="submit">Cast my vote!</button>
+        <p class="fine">Your name and comment are only seen by the organiser.</p>
+      </section>
+    </form>
+
+    <section class="thanks" id="thanks" hidden aria-live="polite">
+      <div class="ballot-drop" aria-hidden="true">
+        <span class="paper">🗳️</span>
+        <span class="box">📦</span>
+      </div>
+      <h2>Thank you for taking part in the truest form of democracy.</h2>
+      <p class="chosen" id="chosen"></p>
+      <p>Your ballot has been sealed, stamped and delivered to the Official Committee of Elves.<br>
+         Results are classified until the winning tree is crowned. 👑</p>
+      <button type="button" id="again">🎉 More confetti!</button>
+    </section>
+  </main>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

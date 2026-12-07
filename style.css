@@ -1,0 +1,211 @@
+:root {
+  --red: #c8102e;
+  --red-dark: #8f0a20;
+  --green: #0f5b3a;
+  --gold: #f4c542;
+  --cream: #fff8ec;
+  --ink: #2a1a1a;
+}
+
+* { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: "Nunito", system-ui, sans-serif;
+  color: var(--cream);
+  background:
+    radial-gradient(ellipse at 50% -10%, #1d6b49 0%, transparent 60%),
+    linear-gradient(180deg, #0a2e22 0%, #0c1f2e 100%);
+  background-attachment: fixed;
+  overflow-x: hidden;
+}
+
+canvas#snow, canvas#confetti {
+  position: fixed; inset: 0; width: 100%; height: 100%;
+  pointer-events: none;
+}
+canvas#snow { z-index: 0; }
+canvas#confetti { z-index: 50; }
+
+main { position: relative; z-index: 1; max-width: 1000px; margin: 0 auto; padding: 24px 16px 64px; }
+
+/* ---------- hero ---------- */
+.hero { text-align: center; padding: 16px 0 24px; }
+.eyebrow { margin: 0; letter-spacing: .15em; text-transform: uppercase; font-weight: 800; font-size: .85rem; color: var(--gold); }
+h1 {
+  font-family: "Mountains of Christmas", cursive;
+  font-size: clamp(2.4rem, 8vw, 4.5rem);
+  margin: 8px 0;
+  line-height: 1.05;
+  color: #fff;
+  text-shadow: 0 3px 0 var(--red), 0 0 24px rgba(244, 197, 66, .45);
+}
+.sub { margin: 0; font-size: 1.15rem; opacity: .9; }
+
+/* ---------- arena ---------- */
+.arena {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.vs {
+  align-self: center;
+  font-family: "Mountains of Christmas", cursive;
+  font-size: 2.2rem;
+  color: var(--gold);
+  background: var(--red);
+  border: 3px solid var(--gold);
+  border-radius: 50%;
+  width: 64px; height: 64px;
+  display: grid; place-items: center;
+  box-shadow: 0 0 20px rgba(200, 16, 46, .7);
+  animation: pulse 2s ease-in-out infinite;
+}
+
+.card {
+  position: relative;
+  display: block;
+  background: var(--cream);
+  color: var(--ink);
+  border-radius: 18px;
+  padding: 14px 14px 18px;
+  text-align: center;
+  cursor: pointer;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .45);
+  transition: transform .25s cubic-bezier(.3, 1.6, .5, 1), box-shadow .25s;
+  -webkit-tap-highlight-color: transparent;
+}
+#card-A { transform: rotate(-1.5deg); }
+#card-B { transform: rotate(1.5deg); }
+.card:hover { transform: rotate(0deg) translateY(-6px) scale(1.02); }
+
+.card input { position: absolute; opacity: 0; pointer-events: none; }
+.card:has(input:focus-visible) { outline: 4px solid var(--gold); outline-offset: 4px; }
+
+.frame {
+  position: relative;
+  border: 4px solid var(--green);
+  border-radius: 12px;
+  overflow: hidden;
+  aspect-ratio: 3 / 4;
+  background: #000;
+}
+.frame img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 35%; display: block; }
+
+.badge {
+  position: absolute; top: 8px; left: 8px; z-index: 2;
+  width: 38px; height: 38px; border-radius: 50%;
+  background: var(--red); color: #fff;
+  font-family: "Mountains of Christmas", cursive; font-size: 1.5rem;
+  display: grid; place-items: center;
+  border: 2px solid var(--gold);
+}
+
+.check {
+  position: absolute; inset: 0; z-index: 2;
+  display: grid; place-items: center;
+  font-size: 6rem; color: #fff;
+  background: rgba(15, 91, 58, .55);
+  opacity: 0; transform: scale(.4);
+  transition: opacity .2s, transform .3s cubic-bezier(.3, 1.8, .5, 1);
+}
+
+.card h2 { font-family: "Mountains of Christmas", cursive; font-size: 2rem; margin: 12px 0 0; color: var(--red-dark); }
+.tag { margin: 0; font-weight: 800; color: var(--green); text-transform: uppercase; letter-spacing: .08em; font-size: .8rem; }
+.desc { margin: 8px 4px 12px; font-size: .98rem; line-height: 1.4; }
+.pick {
+  display: inline-block; padding: 8px 18px; border-radius: 999px;
+  background: var(--green); color: #fff; font-weight: 800; font-size: .9rem;
+  transition: background .2s;
+}
+
+/* selected state */
+.card:has(input:checked) {
+  transform: rotate(0deg) scale(1.04);
+  box-shadow: 0 0 0 5px var(--gold), 0 0 40px rgba(244, 197, 66, .8), 0 14px 34px rgba(0, 0, 0, .5);
+  animation: wiggle .5s ease;
+}
+.card:has(input:checked) .check { opacity: 1; transform: scale(1); }
+.card:has(input:checked) .pick { background: var(--red); }
+.card:has(input:checked) .pick::before { content: "Your pick! "; }
+.card:has(input:checked) .pick { font-size: 0; }
+.card:has(input:checked) .pick::before { font-size: .9rem; }
+
+.arena:has(input:checked) .card:not(:has(input:checked)) { opacity: .6; filter: saturate(.6); }
+
+/* ---------- ballot ---------- */
+.ballot {
+  max-width: 560px; margin: 32px auto 0;
+  background: var(--cream); color: var(--ink);
+  border-radius: 18px; padding: 24px;
+  border: 4px dashed var(--red);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .45);
+  animation: rise .5s cubic-bezier(.3, 1.4, .5, 1);
+}
+.ballot[hidden], .thanks[hidden], .error[hidden] { display: none; }
+.ballot h3 { font-family: "Mountains of Christmas", cursive; font-size: 1.9rem; margin: 0 0 12px; color: var(--red-dark); text-align: center; }
+.ballot label { display: block; font-weight: 800; margin-bottom: 14px; }
+.ballot small { font-weight: 400; opacity: .7; }
+.ballot input[type=text], .ballot input[type=email], .ballot textarea {
+  display: block; width: 100%; margin-top: 4px;
+  font: inherit; font-weight: 400; color: var(--ink);
+  padding: 10px 12px; border-radius: 10px;
+  border: 2px solid #d9cdb5; background: #fff;
+}
+.ballot input:focus, .ballot textarea:focus { outline: none; border-color: var(--green); box-shadow: 0 0 0 3px rgba(15, 91, 58, .25); }
+.hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+
+.error { background: #ffe1e1; color: #8a0014; border-radius: 10px; padding: 10px 12px; font-weight: 700; margin: 0 0 12px; }
+
+button {
+  font: inherit; font-weight: 800; font-size: 1.15rem;
+  width: 100%; padding: 14px; border: 0; border-radius: 999px; cursor: pointer;
+  background: linear-gradient(180deg, #e0213f, var(--red-dark)); color: #fff;
+  box-shadow: 0 4px 0 #5d0615;
+  transition: transform .1s, box-shadow .1s;
+}
+button:hover { transform: translateY(-2px); }
+button:active { transform: translateY(3px); box-shadow: 0 1px 0 #5d0615; }
+button:disabled { opacity: .6; cursor: wait; }
+.fine { text-align: center; font-size: .8rem; opacity: .65; margin: 12px 0 0; }
+
+/* ---------- thank you ---------- */
+.thanks { text-align: center; max-width: 640px; margin: 0 auto; padding: 24px 0; animation: rise .6s cubic-bezier(.3, 1.4, .5, 1); }
+.thanks h2 {
+  font-family: "Mountains of Christmas", cursive; font-size: clamp(2rem, 6vw, 3.2rem);
+  line-height: 1.1; margin: 8px 0 16px; color: #fff; text-shadow: 0 3px 0 var(--red);
+}
+.thanks p { font-size: 1.1rem; line-height: 1.5; }
+.chosen { font-weight: 800; color: var(--gold); font-size: 1.3rem !important; }
+.thanks button { width: auto; padding: 12px 28px; margin-top: 12px; }
+
+.ballot-drop { position: relative; height: 150px; width: 120px; margin: 0 auto; font-size: 4.5rem; }
+.ballot-drop .box { position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); font-size: 5.5rem; animation: boxbounce .5s .85s ease; }
+.ballot-drop .paper { position: absolute; left: 50%; top: -20px; transform: translateX(-50%); animation: drop .9s cubic-bezier(.5, 0, .9, .6) forwards; z-index: 2; }
+
+/* ---------- animations ---------- */
+@keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.12); } }
+@keyframes wiggle {
+  0% { transform: rotate(0) scale(1); } 25% { transform: rotate(-3deg) scale(1.06); }
+  50% { transform: rotate(3deg) scale(1.06); } 100% { transform: rotate(0) scale(1.04); }
+}
+@keyframes rise { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+@keyframes drop { 0% { top: -20px; transform: translateX(-50%) rotate(-20deg); } 80% { top: 60px; opacity: 1; } 100% { top: 80px; transform: translateX(-50%) rotate(15deg) scale(.5); opacity: 0; } }
+@keyframes boxbounce { 0%, 100% { transform: translateX(-50%) scale(1); } 40% { transform: translateX(-50%) scale(1.25, .8); } 70% { transform: translateX(-50%) scale(.9, 1.15); } }
+
+/* ---------- small screens ---------- */
+@media (max-width: 720px) {
+  .arena { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .vs { margin: 0 auto; width: 52px; height: 52px; font-size: 1.7rem; }
+  #card-A, #card-B { transform: none; }
+  .frame { aspect-ratio: 4 / 5; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
